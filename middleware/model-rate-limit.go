@@ -85,7 +85,7 @@ func redisRateLimitHandler(subject string, duration int64, totalMaxCount, succes
 		rdb := common.RDB
 
 		// 1. 检查成功请求数限制
-		successKey := fmt.Sprintf("rateLimit:%s:%s", ModelRequestRateLimitSuccessCountMark, subject)
+		successKey := common.RedisPrefixedKey(fmt.Sprintf("rateLimit:%s:%s", ModelRequestRateLimitSuccessCountMark, subject))
 		allowed, err := checkRedisRateLimit(ctx, rdb, successKey, successMaxCount, duration)
 		if err != nil {
 			fmt.Println(common.LogText("failed to check the successful request limit: %s", err.Error()))
@@ -99,7 +99,7 @@ func redisRateLimitHandler(subject string, duration int64, totalMaxCount, succes
 
 		//2.检查总请求数限制并记录总请求（当totalMaxCount为0时会自动跳过，使用令牌桶限流器
 		if totalMaxCount > 0 {
-			totalKey := fmt.Sprintf("rateLimit:%s", subject)
+			totalKey := common.RedisPrefixedKey(fmt.Sprintf("rateLimit:%s", subject))
 			// 初始化
 			tb := limiter.New(ctx, rdb)
 			allowed, err = tb.Allow(

@@ -43,11 +43,11 @@ var defNext = func(c *gin.Context) {
 }
 
 func redisIPRateLimitKey(mark string, clientIP string) string {
-	return fmt.Sprintf("%s:ip:%s:%s", redisRateLimitNamespace, mark, clientIP)
+	return common.RedisPrefixedKey(fmt.Sprintf("%s:ip:%s:%s", redisRateLimitNamespace, mark, clientIP))
 }
 
 func redisUserRateLimitKey(mark string, userID int) string {
-	return fmt.Sprintf("%s:user:%s:%d", redisRateLimitNamespace, mark, userID)
+	return common.RedisPrefixedKey(fmt.Sprintf("%s:user:%s:%d", redisRateLimitNamespace, mark, userID))
 }
 
 func redisReplyInteger(value any) (int64, error) {
