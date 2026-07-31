@@ -68,7 +68,7 @@ type Task struct {
 	Username   string                `json:"username,omitempty" gorm:"-"`
 	// 禁止返回给用户，内部可能包含key等隐私信息
 	PrivateData TaskPrivateData `json:"-" gorm:"column:private_data;type:json"`
-	Data        json.RawMessage `json:"data" gorm:"type:json"`
+	Data        json.RawMessage `json:"data" gorm:"type:json;serializer:json"`
 }
 
 func (t *Task) SetData(data any) {
@@ -87,12 +87,8 @@ type Properties struct {
 }
 
 func (m *Properties) Scan(val any) error {
-	bytesValue := jsonScanBytes(val)
-	if len(bytesValue) == 0 {
-		*m = Properties{}
-		return nil
-	}
-	return common.Unmarshal(bytesValue, m)
+	*m = Properties{}
+	return scanDatabaseJSON(val, m)
 }
 
 func (m Properties) Value() (driver.Value, error) {
@@ -202,11 +198,7 @@ func GenerateTaskID() string {
 }
 
 func (p *TaskPrivateData) Scan(val any) error {
-	bytesValue := jsonScanBytes(val)
-	if len(bytesValue) == 0 {
-		return nil
-	}
-	return common.Unmarshal(bytesValue, p)
+	return scanDatabaseJSON(val, p)
 }
 
 func (p TaskPrivateData) Value() (driver.Value, error) {

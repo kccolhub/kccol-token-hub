@@ -173,16 +173,17 @@ func ApplyChannelGroupFilter(query *gorm.DB, group string) *gorm.DB {
 // 必须返回 string 而非 []byte:PG simple protocol 下 []byte 参数按 bytea
 // 编码,写 json 列会触发 SQLSTATE 22P02。
 func (c ChannelInfo) Value() (driver.Value, error) {
-	b, err := common.Marshal(&c)
+	data, err := common.Marshal(&c)
 	if err != nil {
 		return nil, err
 	}
-	return string(b), nil
+	return string(data), nil
 }
 
 // Scan implements sql.Scanner interface
 func (c *ChannelInfo) Scan(value any) error {
-	return common.Unmarshal(jsonScanBytes(value), c)
+	*c = ChannelInfo{}
+	return scanDatabaseJSON(value, c)
 }
 
 func (channel *Channel) GetKeys() []string {
