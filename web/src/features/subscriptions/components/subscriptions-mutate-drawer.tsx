@@ -82,6 +82,7 @@ import {
   type PlanFormValues,
 } from '../lib'
 import type { PlanRecord } from '../types'
+import { SubscriptionResetAnchorField } from './subscription-reset-anchor-field'
 import { useSubscriptions } from './subscriptions-provider'
 
 interface Props {
@@ -733,6 +734,7 @@ export function SubscriptionsMutateDrawer({
                   )}
                 />
               </div>
+              <SubscriptionResetAnchorField isEdit={isEdit} />
             </SideDrawerSection>
 
             {/* Payment Config */}
