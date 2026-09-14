@@ -443,9 +443,12 @@ func recordSubscriptionResetUserLogs(c *gin.Context, result *model.SubscriptionR
 		return
 	}
 	const action = "subscription.user_quota_reset"
-	params := map[string]any{"plan_id": result.PlanId, "plan_title": result.PlanTitle}
+	params := map[string]any{"plan_id": result.PlanId, "plan_title": result.PlanTitle, "restart_cycle_now": result.RestartCycleNow}
 	operation := model.AuditOperation{Action: action, Params: params}
 	content := auditContentEN(action, params)
+	if result.RestartCycleNow {
+		content += "; reset cycle restarted from the current time"
+	}
 	for _, userId := range result.AffectedUserIds {
 		model.RecordLogWithAdminInfo(userId, model.LogTypeManage, content, adminInfo, &operation, c)
 	}
@@ -508,19 +511,24 @@ func AdminResetUserSubscriptionsByPlan(c *gin.Context) {
 	common.ApiSuccess(c, result)
 }
 
+type AdminResetPlanSubscriptionsRequest struct {
+	AdminResetSubscriptionRequest
+	RestartCycleNow bool `json:"restart_cycle_now"`
+}
+
 func AdminResetPlanSubscriptions(c *gin.Context) {
 	planId, _ := strconv.Atoi(c.Param("id"))
 	if planId <= 0 {
 		common.ApiErrorT(c, "Invalid ID")
 		return
 	}
-	var req AdminResetSubscriptionRequest
+	var req AdminResetPlanSubscriptionsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		common.ApiErrorT(c, "Invalid parameters")
 		return
 	}
 	advanceResetTime := resolveAdvanceResetTime(req.AdvanceResetTime)
-	result, err := model.AdminResetPlanSubscriptions(planId, advanceResetTime)
+	result, err := model.AdminResetPlanSubscriptions(planId, advanceResetTime, req.RestartCycleNow)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -534,6 +542,7 @@ func AdminResetPlanSubscriptions(c *gin.Context) {
 		"reset_count":        result.ResetCount,
 		"user_count":         result.UserCount,
 		"advance_reset_time": result.AdvanceResetTime,
+		"restart_cycle_now":  result.RestartCycleNow,
 	})
 	common.ApiSuccess(c, result)
 }
