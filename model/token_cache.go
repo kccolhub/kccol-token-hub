@@ -26,13 +26,13 @@ func (token Token) cacheMAC() (string, error) {
 }
 
 func getTokenCacheKey(key string) string {
-	return fmt.Sprintf("token:%s", common.GenerateHMAC(key))
+	return common.RedisPrefixedKey(fmt.Sprintf("token:%s", common.GenerateHMAC(key)))
 }
 
 // The fence uses the cache key as its hash tag so cacheInitToken's script
 // reads both keys from one slot on sharded Redis.
 func getTokenCacheFenceKey(key string) string {
-	return fmt.Sprintf("token:fence:{%s}", getTokenCacheKey(key))
+	return common.RedisPrefixedKey(fmt.Sprintf("token:fence:{%s}", getTokenCacheKey(key)))
 }
 
 func tokenCacheTTLSeconds() int {
